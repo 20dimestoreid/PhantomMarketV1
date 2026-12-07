@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>PhantomMarket</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Anton (untuk judul gaya Persona 5), Oswald, dan Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon Sosial Media -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'persona': ['Anton', 'sans-serif'],
+                        'oswald': ['Oswald', 'sans-serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'p5-purple': '#9333ea',      // Ungu Utama
+                        'p5-purple-dark': '#581c87', // Ungu Gelap
+                        'p5-purple-neon': '#c084fc', // Ungu Terang/Aksen
+                        'p5-black': '#09090b',       // Hitam Pekat
+                        'p5-white': '#fafafa',       // Putih Bersih
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+        /* Latar Belakang Pola Halftone & Garis Miring ala Persona 5 */
+        body {
+            background-color: #09090b;
+            background-image: 
+                radial-gradient(#9333ea 1px, transparent 1px),
+                radial-gradient(#27272a 1px, #09090b 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: #fafafa;
+            overflow-x: hidden;
+        }
+
+        /* Gaya Kartu Miring & Bayangan Tajam (Hard Shadow) */
+        .p5-card {
+            background-color: #fafafa;
+            color: #09090b;
+            border: 4px solid #09090b;
+            box-shadow: 8px 8px 0px #9333ea;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .p5-card:hover {
+            transform: translate(-4px, -4px) rotate(-0.5deg);
+            box-shadow: 12px 12px 0px #c084fc;
+        }
+
+        /* Header Kartu dengan Potongan Miring */
+        .p5-card-header {
+            background-color: #09090b;
+            color: #fafafa;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+
+        /* Tombol Gaya Persona 5 */
+        .p5-btn {
+            background-color: #9333ea;
+            color: #fafafa;
+            border: 3px solid #09090b;
+            box-shadow: 4px 4px 0px #09090b;
+            transform: skewX(-6deg);
+            transition: all 0.15s ease;
+        }
+
+        .p5-btn:hover {
+            background-color: #09090b;
+            color: #c084fc;
+            border-color: #9333ea;
+            box-shadow: 5px 5px 0px #9333ea;
+            transform: skewX(-6deg) scale(1.03);
+        }
+
+        .p5-btn:active {
+            transform: skewX(-6deg) translate(2px, 2px);
+            box-shadow: 1px 1px 0px #09090b;
+        }
+
+        /* Tab Pemisah Opsi */
+        .p5-tab {
+            border: 2px solid #09090b;
+            transform: skewX(-8deg);
+            transition: all 0.2s ease;
+        }
+        
+        .p5-tab.active {
+            background-color: #9333ea;
+            color: #fafafa;
+            box-shadow: 3px 3px 0px #09090b;
+        }
+
+        .p5-tab.inactive {
+            background-color: #e4e4e7;
+            color: #09090b;
+        }
+
+        .p5-tab.inactive:hover {
+            background-color: #d4d4d8;
+        }
+
+        /* Badge Miring */
+        .p5-badge {
+            transform: rotate(-3deg);
+            border: 2px solid #09090b;
+            box-shadow: 3px 3px 0px #09090b;
+        }
+
+        /* Animasi Teks Berjalan / Marquee */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            white-space: nowrap;
+            animation: marquee 20s linear infinite;
+        }
+
+        /* Fokus keyboard yang terlihat */
+        button:focus-visible, a:focus-visible {
+            outline: 3px solid #c084fc;
+            outline-offset: 3px;
+        }
+
+        /* Hormati pengaturan "kurangi gerakan" */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-marquee, .animate-ping { animation: none; }
+            .p5-card, .p5-btn, .p5-tab { transition: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-p5-purple selection:text-white">
+
+    <!-- Top Marquee Banner ala Persona 5 -->
+    <div class="bg-p5-purple text-p5-white border-b-4 border-p5-black py-1.5 overflow-hidden font-oswald font-bold tracking-widest uppercase text-sm">
+        <div class="animate-marquee">
+            <span class="mx-4">★ TAKE YOUR PREMIUM APPS ★</span>
+            <span class="mx-4">FAST RESPONSE BY MIN D</span>
+            <span class="mx-4">★ LEGAL & BERGARANSI ★</span>
+            <span class="mx-4">CAPCUT PRO • ALIGHT MOTION • CANVA • PRIME VIDEO • SPOTIFY • GEMINI</span>
+            <span class="mx-4">★ TAKE YOUR PREMIUM APPS ★</span>
+            <span class="mx-4">FAST RESPONSE BY MIN D</span>
+            <span class="mx-4">★ LEGAL & BERGARANSI ★</span>
+            <span class="mx-4">CAPCUT PRO • ALIGHT MOTION • CANVA • PRIME VIDEO • SPOTIFY • GEMINI</span>
+        </div>
+    </div>
+
+    <!-- Header Utama -->
+    <header class="pt-10 pb-8 px-4 max-w-6xl mx-auto w-full text-center relative">
+        <!-- Title Utama Paling Atas -->
+        <div class="mb-6">
+            <div class="inline-block bg-p5-purple text-p5-white border-4 border-p5-black px-5 py-2.5 shadow-[6px_6px_0px_#fafafa] transform -rotate-1">
+                <h2 class="font-persona text-2xl sm:text-4xl md:text-5xl uppercase tracking-wider text-p5-white drop-shadow-[3px_3px_0px_#09090b]">
+                    Yo, Welcome To <span class="text-p5-black bg-p5-white px-2 mx-1 inline-block transform skew-x-[-6deg]">PhantomMarket</span>! Whatchu tryna cop?
+                </h2>
+                <p class="font-oswald text-xs sm:text-sm md:text-base uppercase tracking-widest text-p5-white/95 mt-1.5 font-bold">
+                    ★ YO PHANTOM! COP YOUR GOATED APPS RN — NO CAP, STRAIGHT HEAT! ★
+                </p>
+            </div>
+        </div>
+
+        <!-- Dekorasi Bintang -->
+        <div class="inline-block relative">
+            <div class="bg-p5-white text-p5-black border-4 border-p5-black px-4 py-1 font-oswald font-bold text-sm md:text-base uppercase tracking-widest p5-badge mb-3 inline-block">
+                PHANTOM STORE // OFFICIAL CATALOG
+            </div>
+            
+            <h1 class="font-persona text-5xl sm:text-7xl md:text-8xl uppercase tracking-wider text-p5-white drop-shadow-[6px_6px_0px_#9333ea] transform -rotate-2">
+                PREMIUM <span class="text-p5-purple-neon underline decoration-p5-white decoration-4">APPS</span>
+            </h1>
+            
+            <p class="mt-4 bg-p5-black/90 border-2 border-p5-purple text-p5-white px-5 py-2 inline-block font-sans text-sm md:text-base font-semibold transform rotate-1 shadow-[4px_4px_0px_#9333ea]">
+                Pilih aplikasi & paket durasi, klik beli langsung terhubung ke WhatsApp Min D!
+            </p>
+        </div>
+
+        <!-- Pengaturan Nomor WhatsApp (Opsional/Tersembunyi atau Info Kecil) -->
+        <div class="mt-4 flex justify-center items-center gap-2 text-xs text-zinc-400">
+            <span class="inline-block w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+            <span>Sistem Order Otomatis Aktif</span>
+        </div>
+    </header>
+
+    <!-- Kontainer Katalog Produk -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 w-full flex-grow">
+        <!-- Grid Produk -->
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Kartu Produk akan di-render melalui JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer & Kontak Min D -->
+    <footer class="bg-p5-white text-p5-black border-t-8 border-p5-purple relative mt-10">
+        <!-- Potongan Segitiga Dekoratif di Atas Footer -->
+        <div class="w-full h-4 bg-p5-black"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 py-12 text-center">
+            <!-- Caption Sesuai Permintaan -->
+            <div class="inline-block bg-p5-black text-p5-white px-6 py-4 border-4 border-p5-purple shadow-[6px_6px_0px_#9333ea] transform -rotate-1 mb-8">
+                <p class="font-oswald text-xl sm:text-2xl md:text-3xl font-bold tracking-wide uppercase">
+                    "Mau bertanya dengan Min D? Atau ada kendala? Chat aja ya!"
+                </p>
+            </div>
+
+            <!-- Logo Sosial Media: WhatsApp, Telegram, Tiktok, Instagram -->
+            <div class="flex flex-wrap justify-center items-center gap-5 sm:gap-8">
+                
+                <!-- WhatsApp -->
+                <a id="footer-wa-link" href="https://wa.me/6283159700258?text=Halo%20Min%20D%2C%20mau%20tanya-tanya%20nih!" target="_blank" rel="noopener noreferrer" 
+                   class="group flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 bg-p5-black text-p5-white group-hover:bg-p5-purple group-hover:text-p5-white border-4 border-p5-black shadow-[5px_5px_0px_#9333ea] group-hover:shadow-[5px_5px_0px_#09090b] flex items-center justify-center text-3xl transform group-hover:-translate-y-1.5 group-hover:rotate-3 transition-all">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <span class="font-oswald font-bold uppercase text-sm tracking-wider bg-p5-black text-p5-white px-2 py-0.5 transform -skew-x-6">WhatsApp</span>
+                </a>
+
+                <!-- Telegram -->
+                <a href="https://t.me/TwentyDime" target="_blank" rel="noopener noreferrer" 
+                   class="group flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 bg-p5-black text-p5-white group-hover:bg-p5-purple group-hover:text-p5-white border-4 border-p5-black shadow-[5px_5px_0px_#9333ea] group-hover:shadow-[5px_5px_0px_#09090b] flex items-center justify-center text-3xl transform group-hover:-translate-y-1.5 group-hover:-rotate-3 transition-all">
+                        <i class="fa-brands fa-telegram"></i>
+                    </div>
+                    <span class="font-oswald font-bold uppercase text-sm tracking-wider bg-p5-black text-p5-white px-2 py-0.5 transform -skew-x-6">Telegram</span>
+                </a>
+
+                <!-- TikTok -->
+                <a href="https://www.tiktok.com/@20dimestoreid" target="_blank" rel="noopener noreferrer" 
+                   class="group flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 bg-p5-black text-p5-white group-hover:bg-p5-purple group-hover:text-p5-white border-4 border-p5-black shadow-[5px_5px_0px_#9333ea] group-hover:shadow-[5px_5px_0px_#09090b] flex items-center justify-center text-3xl transform group-hover:-translate-y-1.5 group-hover:rotate-3 transition-all">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </div>
+                    <span class="font-oswald font-bold uppercase text-sm tracking-wider bg-p5-black text-p5-white px-2 py-0.5 transform -skew-x-6">TikTok</span>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/20dimestoreid?evlk=MTN4ZjV3bmhsdnEzMQ==" target="_blank" rel="noopener noreferrer" 
+                   class="group flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 bg-p5-black text-p5-white group-hover:bg-p5-purple group-hover:text-p5-white border-4 border-p5-black shadow-[5px_5px_0px_#9333ea] group-hover:shadow-[5px_5px_0px_#09090b] flex items-center justify-center text-3xl transform group-hover:-translate-y-1.5 group-hover:-rotate-3 transition-all">
+                        <i class="fa-brands fa-instagram"></i>
+                    </div>
+                    <span class="font-oswald font-bold uppercase text-sm tracking-wider bg-p5-black text-p5-white px-2 py-0.5 transform -skew-x-6">Instagram</span>
+                </a>
+
+            </div>
+
+            <div class="mt-10 pt-6 border-t-2 border-zinc-300 text-xs font-bold uppercase tracking-widest text-zinc-600">
+                &copy; 2026 TWENTY DIME STORE • ALL RIGHTS RESERVED
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification (Pengganti alert() saat redirect) -->
+    <div id="redirect-toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-10 opacity-0">
+        <div class="bg-p5-black text-p5-white border-4 border-p5-purple shadow-[6px_6px_0px_#fafafa] p-4 max-w-sm">
+            <div class="flex items-center gap-3">
+                <div class="bg-p5-purple text-white w-10 h-10 flex items-center justify-center border-2 border-white font-persona text-xl">
+                    !
+                </div>
+                <div>
+                    <h4 class="font-oswald font-bold uppercase text-p5-purple-neon text-lg leading-none">MENGALIHKAN KE WHATSAPP</h4>
+                    <p id="toast-detail" class="text-xs text-zinc-300 mt-1 font-medium"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * KONFIGURASI NOMOR WHATSAPP MIN D
+         */
+        const ADMIN_WHATSAPP_NUMBER = "6283159700258";
+
+        /**
+         * DATA KATALOG PRODUK
+         * Produk dengan lebih dari 1 opsi dipisahkan menggunakan struktur 'groups' (Tab Opsi)
+         * sehingga setiap opsi terpisah rapi namun tetap berada dalam 1 kartu aplikasi.
+         */
+        const products = [
+            {
+                id: "capcut",
+                name: "CapCut Pro",
+                tag: "VIDEO EDITOR",
+                icon: "fa-solid fa-scissors",
+                description: "Akses penuh efek pro, transisi, font eksklusif, dan ekspor tanpa watermark.",
+                // Memiliki 2 Opsi Tab Terpisah (Opsi 1: Paket Mingguan/Bulanan, Opsi 2: Paket Ekstra Hari)
+                groups: [
+                    {
+                        tabLabel: "Opsi 1: Reguler",
+                        items: [
+                            { duration: "7D", price: "15K", fullName: "CapCut Pro 7D" },
+                            { duration: "30D / 1B", price: "30K", fullName: "CapCut Pro 30D/1B" }
+                        ]
+                    },
+                    {
+                        tabLabel: "Opsi 2: Ekstra",
+                        items: [
+                            { duration: "35D", price: "33K", fullName: "CapCut Pro 35D" },
+                            { duration: "42D", price: "38K", fullName: "CapCut Pro 42D" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "alight-motion",
+                name: "Alight Motion Prem",
+                tag: "MOTION GRAPHIC",
+                icon: "fa-solid fa-wand-magic-sparkles",
+                description: "Editing animasi & keyframe tingkat lanjut tanpa watermark serta dukungan XML.",
+                // 2 Opsi dipisah dalam 2 tab
+                groups: [
+                    {
+                        tabLabel: "Opsi 1: 6 Bulan",
+                        items: [
+                            { duration: "180D / 6B", price: "6K", fullName: "Alight Motion Prem 180D/6B" }
+                        ]
+                    },
+                    {
+                        tabLabel: "Opsi 2: 1 Tahun",
+                        items: [
+                            { duration: "360D / 1Y", price: "10K", fullName: "Alight Motion Prem 360D/1Y" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "canva",
+                name: "Canva",
+                tag: "GRAPHIC DESIGN",
+                icon: "fa-solid fa-palette",
+                description: "Ribuan template premium, hapus background instan, dan aset grafis tanpa batas.",
+                // 2 Opsi dipisah dalam 2 tab (LifeTime vs Canva Pro 30D/1B)
+                groups: [
+                    {
+                        tabLabel: "Opsi 1: LifeTime",
+                        items: [
+                            { duration: "LifeTime", price: "10K", fullName: "Canva LifeTime" }
+                        ]
+                    },
+                    {
+                        tabLabel: "Opsi 2: Pro 1B",
+                        items: [
+                            { duration: "Canva Pro 30D/1B", price: "20K", fullName: "Canva Pro 30D/1B" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "spotify",
+                name: "Spotify",
+                tag: "MUSIC STREAMING",
+                icon: "fa-brands fa-spotify",
+                description: "Dengarkan musik bebas iklan, kualitas audio tinggi, dan mode offline sepuasnya.",
+                // 2 Opsi dipisah dalam 2 tab (1 Bulan vs 3 Bulan)
+                groups: [
+                    {
+                        tabLabel: "Opsi 1: 1 Bulan",
+                        items: [
+                            { duration: "30D / 1B", price: "25K", fullName: "Spotify 30D/1B" }
+                        ]
+                    },
+                    {
+                        tabLabel: "Opsi 2: 3 Bulan",
+                        items: [
+                            { duration: "90D / 3B", price: "30K", fullName: "Spotify 90D/3B" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "prime-video",
+                name: "Prime Video",
+                tag: "MOVIE & SERIES",
+                icon: "fa-solid fa-film",
+                description: "Nonton film blockbuster, anime, dan serial Amazon Originals kualitas Ultra HD.",
+                // 1 Opsi Tunggal
+                groups: [
+                    {
+                        tabLabel: "Paket Tersedia",
+                        items: [
+                            { duration: "30D / 1B", price: "15K", fullName: "Prime Video 30D/1B" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "gemini",
+                name: "Gemini",
+                tag: "AI ASSISTANT",
+                icon: "fa-solid fa-brain",
+                description: "Asisten AI cerdas dari Google untuk membantu tugas, coding, dan kreativitas harian.",
+                // 1 Opsi Tunggal
+                groups: [
+                    {
+                        tabLabel: "Paket Tersedia",
+                        items: [
+                            { duration: "180D / 6B", price: "25K", fullName: "Gemini 180D/6B" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Menyimpan state tab aktif untuk setiap aplikasi
+        const activeTabs = {};
+        products.forEach(p => {
+            activeTabs[p.id] = 0;
+        });
+
+        /**
+         * Fungsi untuk membuka WhatsApp secara otomatis dengan format caption yang diminta
+         * Format: "Min D, aku beli [Nama Produk] -> [Harga Produk], masih ready ga min?"
+         */
+        function buyProduct(productName, productPrice) {
+            const caption = `Min D, aku beli ${productName} -> ${productPrice}, masih ready ga min?`;
+            const encodedText = encodeURIComponent(caption);
+            const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodedText}`;
+
+            // Tampilkan notifikasi visual gaya Persona 5
+            showToast(`${productName} (${productPrice})`);
+
+            // Buka WhatsApp langsung di dalam event klik (tanpa setTimeout)
+            // agar tidak diblokir popup blocker, terutama di Safari/iOS
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        /**
+         * Menampilkan toast notifikasi singkat
+         */
+        let toastTimer, toastHideTimer;
+        function showToast(detailText) {
+            clearTimeout(toastTimer);
+            clearTimeout(toastHideTimer);
+            const toast = document.getElementById('redirect-toast');
+            const detail = document.getElementById('toast-detail');
+            detail.textContent = `Order: ${detailText}`;
+            
+            toast.classList.remove('hidden');
+            // Trigger reflow
+            void toast.offsetWidth;
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                toastHideTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3000);
+        }
+
+        /**
+         * Mengganti tab opsi pada kartu aplikasi tertentu
+         */
+        function switchTab(productId, tabIndex) {
+            activeTabs[productId] = tabIndex;
+            // Render ulang hanya kartu terkait agar fokus keyboard tidak hilang
+            const old = document.querySelector(`[data-card="${productId}"]`);
+            const product = products.find(p => p.id === productId);
+            old.outerHTML = buildCard(product);
+            const btn = document.querySelector(`[data-tab-product="${productId}"][data-tab-index="${tabIndex}"]`);
+            if (btn) btn.focus();
+        }
+
+        /**
+         * Me-render seluruh katalog ke dalam DOM
+         */
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            grid.innerHTML = products.map(buildCard).join('');
+        }
+
+        function buildCard(product) {
+            {
+                const currentTabIndex = activeTabs[product.id];
+                const currentGroup = product.groups[currentTabIndex];
+                const hasMultipleOptions = product.groups.length > 1;
+
+                // Membuat tombol tab jika aplikasi memiliki 2 opsi
+                let tabsHtml = '';
+                if (hasMultipleOptions) {
+                    tabsHtml = `
+                        <div class="grid grid-cols-2 gap-2 mb-4 bg-zinc-200 p-1.5 border-2 border-p5-black">
+                            ${product.groups.map((grp, idx) => `
+                                <button 
+                                    data-tab-product="${product.id}" data-tab-index="${idx}" aria-pressed="${idx === currentTabIndex}"
+                                    class="p5-tab py-1.5 px-2 font-oswald font-bold text-xs sm:text-sm uppercase tracking-wider cursor-pointer ${idx === currentTabIndex ? 'active' : 'inactive'}">
+                                    ${grp.tabLabel}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    tabsHtml = `
+                        <div class="mb-4">
+                            <span class="inline-block bg-p5-black text-p5-white font-oswald text-xs uppercase tracking-widest px-3 py-1 transform -skew-x-6 border-2 border-p5-purple">
+                                ${currentGroup.tabLabel}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                // Membuat daftar paket & tombol beli langsung pada opsi yang aktif
+                const itemsHtml = currentGroup.items.map((item, itemIdx) => `
+                    <div class="bg-zinc-100 border-2 border-p5-black p-3 flex items-center justify-between gap-3 hover:bg-purple-50 transition-colors">
+                        <div>
+                            <div class="font-oswald font-bold text-lg text-p5-black uppercase leading-tight">
+                                ${item.duration}
+                            </div>
+                            <div class="font-persona text-2xl text-p5-purple tracking-wide">
+                                Rp ${item.price}
+                            </div>
+                        </div>
+                        <button 
+                            data-buy-product="${product.id}" data-buy-index="${itemIdx}"
+                            class="p5-btn px-4 py-2.5 font-oswald font-bold uppercase text-sm tracking-wider flex items-center gap-2 cursor-pointer shrink-0">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>BELI</span>
+                        </button>
+                    </div>
+                `).join('');
+
+                // Menyusun kartu lengkap
+                const cardHtml = `
+                    <article data-card="${product.id}" class="p5-card flex flex-col justify-between overflow-hidden">
+                        <div>
+                            <!-- Header Kartu -->
+                            <div class="p5-card-header p-5 pb-7 relative">
+                                <div class="flex justify-between items-start gap-2">
+                                    <span class="bg-p5-purple text-p5-white text-[11px] font-oswald font-bold uppercase tracking-widest px-2.5 py-0.5 border border-p5-white transform -rotate-2">
+                                        ${product.tag}
+                                    </span>
+                                    <div class="w-10 h-10 bg-p5-white text-p5-black border-2 border-p5-purple flex items-center justify-center text-xl transform rotate-3 shadow-[3px_3px_0px_#9333ea]">
+                                        <i class="${product.icon}"></i>
+                                    </div>
+                                </div>
+                                <h2 class="font-persona text-3xl sm:text-4xl uppercase tracking-wide mt-3 text-p5-white drop-shadow-[3px_3px_0px_#9333ea]">
+                                    ${product.name}
+                                </h2>
+                            </div>
+
+                            <!-- Body Kartu -->
+                            <div class="p-5 pt-3">
+                                <p class="text-xs sm:text-sm text-zinc-700 font-medium mb-4 leading-relaxed">
+                                    ${product.description}
+                                </p>
+
+                                <!-- Pemisah 2 Opsi (Tab) -->
+                                ${tabsHtml}
+
+                                <!-- Daftar Varian Durasi & Harga -->
+                                <div class="space-y-3">
+                                    ${itemsHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Kartu Dekoratif -->
+                        <div class="bg-p5-black text-p5-white px-5 py-2 text-[11px] font-oswald uppercase tracking-widest flex justify-between items-center border-t-2 border-p5-purple">
+                            <span>★ INSTANT PROCESS</span>
+                            <span class="text-p5-purple-neon">READY STOCK</span>
+                        </div>
+                    </article>
+                `;
+
+                return cardHtml;
+            }
+        }
+
+        // Delegasi event untuk tombol beli & tab
+        document.getElementById('catalog-grid').addEventListener('click', (e) => {
+            const buy = e.target.closest('[data-buy-product]');
+            if (buy) {
+                const product = products.find(p => p.id === buy.dataset.buyProduct);
+                const item = product.groups[activeTabs[product.id]].items[Number(buy.dataset.buyIndex)];
+                buyProduct(item.fullName, item.price);
+                return;
+            }
+            const tab = e.target.closest('[data-tab-product]');
+            if (tab) switchTab(tab.dataset.tabProduct, Number(tab.dataset.tabIndex));
+        });
+
+        // Inisialisasi halaman saat dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCatalog();
+
+            // Set link WhatsApp pada bagian footer
+            const footerWa = document.getElementById('footer-wa-link');
+            const defaultChat = encodeURIComponent("Halo Min D, mau tanya-tanya nih!");
+            footerWa.href = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${defaultChat}`;
+        });
+    </script>
+</body>
+</html>
